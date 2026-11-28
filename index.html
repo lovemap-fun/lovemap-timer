@@ -1,0 +1,593 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#11130f">
+  <meta name="description" content="LoveMap — сохраняй места, которые имеют значение. Скоро открытие.">
+
+  <title>LoveMap — Скоро открытие</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="icon-512.png">
+  <style>
+    :root {
+      --bg: #11130f;
+      --surface: #191c17;
+      --text: #f0efe8;
+      --muted: #92958b;
+      --accent: #b5c1a4;
+      --line: rgba(255,255,255,.1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 38%, rgba(151,170,126,.09), transparent 55%);
+      z-index: -1;
+    }
+
+    .page {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 24px 26px;
+    }
+
+    header {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -1px;
+    }
+
+    .logo span {
+      color: var(--accent);
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #a8bc8f;
+      box-shadow: 0 0 12px #a8bc8f80;
+      animation: pulse 2s infinite;
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 90px 0;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 32px;
+      animation: appear .8s both;
+    }
+
+    .eyebrow::before,
+    .eyebrow::after {
+      content: "";
+      width: 25px;
+      height: 1px;
+      background: var(--accent);
+      opacity: .5;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-weight: 500;
+      font-size: clamp(52px, 9vw, 100px);
+      line-height: 1.08;
+      letter-spacing: -3px;
+      animation: appear .9s .1s both;
+    }
+
+    h1 em {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .description {
+      max-width: 430px;
+      margin-top: 25px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.8;
+      animation: appear .9s .2s both;
+    }
+
+    .countdown {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      margin-top: 55px;
+      animation: appear .9s .3s both;
+    }
+
+    .time-unit {
+      min-width: 65px;
+    }
+
+    .time-number {
+      font-size: 36px;
+      font-weight: 500;
+      letter-spacing: -2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .time-label {
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 7px;
+    }
+
+    .time-separator {
+      color: var(--accent);
+      opacity: .45;
+      font-size: 25px;
+      margin-top: -15px;
+    }
+
+    .join-section {
+      margin-top: 55px;
+      width: 100%;
+      max-width: 350px;
+      animation: appear .9s .4s both;
+    }
+
+    .join-button {
+      position: relative;
+      width: 100%;
+      min-height: 60px;
+      border: 1px solid var(--accent);
+      border-radius: 3px;
+      background: var(--accent);
+      color: #171a14;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: .3s ease;
+    }
+
+    .join-button:hover:not(:disabled) {
+      background: #c8d2ba;
+      transform: translateY(-3px);
+      box-shadow: 0 12px 35px rgba(181,193,164,.12);
+    }
+
+    .join-button:disabled {
+      cursor: default;
+      opacity: .9;
+    }
+
+    .join-note {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .people {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 42px;
+      animation: appear .9s .5s both;
+    }
+
+    .people-number {
+      font-size: 30px;
+      font-weight: 500;
+      letter-spacing: -1px;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .people-label {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .divider {
+      width: 1px;
+      height: 45px;
+      background: var(--line);
+      margin: 38px 0;
+    }
+
+    .socials {
+      display: flex;
+      align-items: center;
+      gap: 35px;
+      animation: appear .9s .6s both;
+    }
+
+    .socials a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 12px;
+      transition: color .25s;
+    }
+
+    .socials a:hover {
+      color: var(--accent);
+    }
+
+    footer {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #62665d;
+      font-size: 10px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .footer-mark {
+      color: var(--accent);
+      opacity: .65;
+    }
+
+    @keyframes appear {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: .35; }
+    }
+
+    @media (max-width: 600px) {
+      .page {
+        padding: 25px 22px 20px;
+      }
+
+      header {
+        align-items: center;
+      }
+
+      .logo {
+        font-size: 17px;
+      }
+
+      .status {
+        font-size: 9px;
+        letter-spacing: 1px;
+      }
+
+      main {
+        padding: 75px 0 65px;
+      }
+
+      .eyebrow {
+        font-size: 9px;
+        letter-spacing: 2px;
+        margin-bottom: 27px;
+      }
+
+      h1 {
+        font-size: clamp(48px, 13vw, 70px);
+        letter-spacing: -2px;
+      }
+
+      .description {
+        max-width: 310px;
+        font-size: 13px;
+        margin-top: 20px;
+      }
+
+      .countdown {
+        gap: 17px;
+        margin-top: 45px;
+      }
+
+      .time-unit {
+        min-width: 48px;
+      }
+
+      .time-number {
+        font-size: 30px;
+      }
+
+      .time-label {
+        font-size: 8px;
+        letter-spacing: 1px;
+      }
+
+      .time-separator {
+        font-size: 19px;
+      }
+
+      .join-section {
+        margin-top: 45px;
+      }
+
+      .join-button {
+        min-height: 56px;
+      }
+
+      .people {
+        margin-top: 35px;
+      }
+
+      .people-number {
+        font-size: 27px;
+      }
+
+      .divider {
+        height: 35px;
+        margin: 30px 0;
+      }
+
+      .socials {
+        gap: 27px;
+      }
+
+      footer {
+        font-size: 8px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .countdown {
+        gap: 11px;
+      }
+
+      .time-unit {
+        min-width: 43px;
+      }
+
+      .socials {
+        gap: 18px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+
+    <header>
+      <img src="logo.png" style="width: 100px; height: 100px;" alt="" class="logo">
+
+      <div class="status">
+        <span class="status-dot"></span>
+        Скоро открытие
+      </div>
+    </header>
+
+    <main>
+      <div class="eyebrow">A new way to remember</div>
+
+      <h1>
+        Некоторые<br>
+        моменты <em>навсегда.</em>
+      </h1>
+
+      <p class="description">
+        Места, истории и воспоминания, которые хочется сохранить.
+        Совсем скоро LoveMap станет доступен каждому.
+      </p>
+
+      <div class="countdown">
+        <div class="time-unit">
+          <div class="time-number" id="days">03</div>
+          <div class="time-label">Дней</div>
+        </div>
+
+        <div class="time-separator">:</div>
+
+        <div class="time-unit">
+          <div class="time-number" id="hours">00</div>
+          <div class="time-label">Часов</div>
+        </div>
+
+        <div class="time-separator">:</div>
+
+        <div class="time-unit">
+          <div class="time-number" id="minutes">00</div>
+          <div class="time-label">Минут</div>
+        </div>
+
+        <div class="time-separator">:</div>
+
+        <div class="time-unit">
+          <div class="time-number" id="seconds">00</div>
+          <div class="time-label">Секунд</div>
+        </div>
+      </div>
+
+      <div class="join-section">
+        <button class="join-button" id="joinButton">
+          Я ЖДУ ЗАПУСКА
+        </button>
+
+        <p class="join-note" id="joinNote">
+          Присоединяйся к тем, кто ждёт LoveMap
+        </p>
+      </div>
+
+      <div class="people">
+        <div class="people-number" id="peopleCount">0</div>
+        <div class="people-label">Уже ждут запуска</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <nav class="socials">
+        <a href="https://t.me/YOUR_TELEGRAM" target="_blank" rel="noopener noreferrer">
+          Telegram ↗
+        </a>
+
+        <a href="https://www.tiktok.com/@YOUR_TIKTOK" target="_blank" rel="noopener noreferrer">
+          TikTok ↗
+        </a>
+      </nav>
+    </main>
+
+    <footer>
+      <span>© 2026 LoveMap</span>
+      <span class="footer-mark">Made with memories</span>
+    </footer>
+
+  </div>
+
+  <script>
+    // ЛОКАЛЬНЫЙ СЧЁТЧИК
+
+    const COUNT_KEY = 'lovemap_waiting_count';
+    const JOINED_KEY = 'lovemap_already_joined';
+
+    let count = Number(localStorage.getItem(COUNT_KEY)) || 0;
+    let joined = localStorage.getItem(JOINED_KEY) === 'true';
+
+    const countElement = document.getElementById('peopleCount');
+    const button = document.getElementById('joinButton');
+    const note = document.getElementById('joinNote');
+
+    function updateCount() {
+      countElement.textContent = count.toLocaleString('ru-RU');
+    }
+
+    function updateButton() {
+      if (joined) {
+        button.textContent = 'ВЫ УЖЕ В СПИСКЕ ✓';
+        button.disabled = true;
+        note.textContent = 'Спасибо, что ждёте вместе с нами.';
+      }
+    }
+
+    button.addEventListener('click', () => {
+      if (joined) return;
+
+      count++;
+      joined = true;
+
+      localStorage.setItem(COUNT_KEY, count);
+      localStorage.setItem(JOINED_KEY, 'true');
+
+      updateCount();
+      updateButton();
+    });
+
+    updateCount();
+    updateButton();
+
+
+    // ТАЙМЕР НА 3 ДНЯ
+
+    const TIMER_KEY = 'lovemap_launch_timer';
+
+    let deadline = localStorage.getItem(TIMER_KEY);
+
+    if (!deadline) {
+      deadline = Date.now() + 3 * 24 * 60 * 60 * 1000;
+      localStorage.setItem(TIMER_KEY, deadline);
+    }
+
+    function updateTimer() {
+      const remaining = Math.max(0, Number(deadline) - Date.now());
+
+      const days = Math.floor(remaining / 86400000);
+      const hours = Math.floor((remaining % 86400000) / 3600000);
+      const minutes = Math.floor((remaining % 3600000) / 60000);
+      const seconds = Math.floor((remaining % 60000) / 1000);
+
+      document.getElementById('days').textContent =
+        String(days).padStart(2, '0');
+
+      document.getElementById('hours').textContent =
+        String(hours).padStart(2, '0');
+
+      document.getElementById('minutes').textContent =
+        String(minutes).padStart(2, '0');
+
+      document.getElementById('seconds').textContent =
+        String(seconds).padStart(2, '0');
+    }
+
+    updateTimer();
+    setInterval(updateTimer, 1000);
+  </script>
+</body>
+</html>
